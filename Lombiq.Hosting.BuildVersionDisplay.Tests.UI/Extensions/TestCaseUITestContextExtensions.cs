@@ -28,7 +28,7 @@ public static class TestCaseUITestContextExtensions
         var container = context.Get(By.Id("lombiq-hosting-build-version-display-build-version"));
         var listItems = container.GetAll(By.TagName("li"));
 
-        var orchardVersion = typeof(OrchardCore.IOrchardHelper).Assembly.GetName().Version.ToString();
+        var orchardVersion = typeof(OrchardCore.IOrchardHelper).Assembly.GetName().Version?.ToString();
         listItems.ShouldContain(element => element.Text == "Orchard Core version: " + orchardVersion);
         listItems.ShouldContain(element => element.Text.Contains("App build version"));
         if (checkBuildLink)

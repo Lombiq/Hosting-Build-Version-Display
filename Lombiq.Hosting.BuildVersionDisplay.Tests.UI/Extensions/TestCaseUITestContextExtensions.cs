@@ -1,8 +1,8 @@
-using Atata;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
 using Shouldly;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Lombiq.Hosting.BuildVersionDisplay.Tests.UI.Extensions;
@@ -25,15 +25,17 @@ public static class TestCaseUITestContextExtensions
     {
         await context.SignInDirectlyAndGoToDashboardAsync();
 
-        var container = context.Get(By.Id("lombiq-hosting-build-version-display-build-version"));
-        var listItems = container.GetAll(By.TagName("li"));
+        var listItems = context
+            .GetAllWhenOneExists(By.CssSelector("#lombiq-hosting-build-version-display-build-version li"))
+            .Select(element => element.GetTextTrimmed())
+            .ToList();
 
-        var orchardVersion = typeof(OrchardCore.IOrchardHelper).Assembly.GetName().Version.ToString();
-        listItems.ShouldContain(element => element.Text == "Orchard Core version: " + orchardVersion);
-        listItems.ShouldContain(element => element.Text.Contains("App build version"));
+        var orchardVersion = typeof(OrchardCore.IOrchardHelper).Assembly.GetName().Version?.ToString();
+        listItems.ShouldContain("Orchard Core version: " + orchardVersion);
+        listItems.ShouldContain(text => text.Contains("App build version"));
         if (checkBuildLink)
         {
-            listItems.ShouldContain(element => element.Text.Contains("Build link"));
+            listItems.ShouldContain(text => text.Contains("Build link"));
         }
     }
 }
